@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>САВР Tools</title>
+    <style>
+        :root {
+            --bg: #f0f2f5;
+            --card: #ffffff;
+            --text: #2d3436;
+            --primary: #0984e3;
+            --border: #dfe6e9;
+            --calc-btn: #f1f2f6;
+        }
+        body.dark-mode {
+            --bg: #121212;
+            --card: #1e1e1e;
+            --text: #dfe6e9;
+            --border: #3d3d3d;
+            --calc-btn: #2d2d2d;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .wrapper {
+            width: 100%;
+            max-width: 1000px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 5px;
+        }
+
+        .workspace {
+            display: flex;
+            gap: 20px;
+            flex-flow: row wrap;
+        }
+
+        .card {
+            background: var(--card);
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+            flex: 1 1 340px;
+            box-sizing: border-box;
+        }
+
+        h2 { margin-top: 0; font-size: 1.3rem; color: var(--primary); text-align: center; font-weight: 800; }
+
+        /* УВЕЛИЧЕННЫЙ ДИСПЛЕЙ */
+        #display {
+            width: 100%;
+            height: 80px; /* Сделали выше */
+            background: #1e272e;
+            color: #00d2ff;
+            text-align: right;
+            padding: 15px;
+            font-size: 2.5rem; /* ОГРОМНЫЕ ЦИФРЫ */
+            font-weight: bold;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            box-sizing: border-box;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            border: 3px solid var(--primary);
+        }
+
+        /* КРУПНЫЕ КНОПКИ */
+        .grid { 
+            display: grid; 
+            grid-template-columns: repeat(4, 1fr); 
+            gap: 12px; 
+        }
+
+        .grid button {
+            aspect-ratio: 1 / 1;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.6rem; /* Увеличили шрифт на кнопках */
+            font-weight: 900;
+            cursor: pointer;
+            background: var(--calc-btn);
+            color: var(--text);
+            transition: transform 0.1s;
+        }
+        .grid button:active { transform: scale(0.95); }
+
+        .grid .op { background: #ff9f43; color: white; font-size: 1.8rem; }
+        .grid .eq { background: #10ac84; color: white; }
+        .grid .clr { background: #ee5253; color: white; }
+        .grid .back { background: #54a0ff; color: white; }
+
+        /* ПОЛЯ ВВОДА ЛДСП */
+        .input-row { display: flex; gap: 10px; margin-bottom: 15px; }
+        label { display: block; margin-bottom: 8px; font-size: 1rem; font-weight: bold; }
+        input {
+            width: 100%;
+            padding: 16px; /* Больше отступы внутри */
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            background: var(--card);
+            color: var(--text);
+            font-size: 1.3rem; /* Крупные цифры при вводе */
+            font-weight: bold;
+            box-sizing: border-box;
+        }
+
+        .choice-btn {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            background: none;
+            cursor: pointer;
+            color: var(--text);
+            font-size: 1rem;
+            font-weight: bold;
+        }
+        .choice-btn.active { border-color: var(--primary); color: var(--primary); background: rgba(9,132,227,0.1); border-width: 3px; }
+        
+        .main-btn {
+            width: 100%;
+            padding: 20px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            font-size: 1.3rem;
+            font-weight: 900;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+
+        .res-box {
+            margin-top: 20px;
+            padding: 20px;
+            background: rgba(16, 172, 132, 0.1);
+            border-radius: 15px;
+            text-align: center;
+            display: none;
+        }
+
+        @media (max-width: 480px) {
+            #display { font-size: 2rem; height: 70px; }
+            .grid button { font-size: 1.4rem; }
+            input { font-size: 1.1rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="wrapper">
+    <div class="header">
+        <b style="font-size: 1.5rem;">САВР <span style="color: var(--primary);">Tools</span></b>
+        <button onclick="document.body.classList.toggle('dark-mode')" style="cursor:pointer; border:none; background:none; font-size:1.8rem;">🌓</button>
+    </div>
+
+    <div class="workspace">
+        <div class="card">
+            <h2>Калькулятор</h2>
+            <div id="display">0</div>
+            <div class="grid">
+                <button class="clr" onclick="clr()">C</button>
+                <button class="back" onclick="back()">←</button>
+                <button class="op" onclick="add('/')">÷</button>
+                <button class="op" onclick="add('*')">×</button>
+                <button onclick="add('7')">7</button><button onclick="add('8')">8</button><button onclick="add('9')">9</button>
+                <button class="op" onclick="add('-')">−</button>
+                <button onclick="add('4')">4</button><button onclick="add('5')">5</button><button onclick="add('6')">6</button>
+                <button class="op" onclick="add('+')">+</button>
+                <button onclick="add('1')">1</button><button onclick="add('2')">2</button><button onclick="add('3')">3</button>
+                <button class="eq" onclick="solve()" style="grid-row: span 2; aspect-ratio: auto;">=</button>
+                <button onclick="add('0')" style="grid-column: span 2; aspect-ratio: auto;">0</button><button onclick="add('.')">.</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Расчет материала</h2>
+            <div class="input-row">
+                <div class="input-box">
+                    <label>Длина (м)</label>
+                    <input type="number" id="L" value="2.80" step="0.01">
+                </div>
+                <div class="input-box">
+                    <label>Ширина (м)</label>
+                    <input type="number" id="W" value="2.07" step="0.01">
+                </div>
+            </div>
+
+            <label>Как вам сказали цену?</label>
+            <div class="choice-group" style="display: flex; gap: 10px; margin-bottom: 20px;">
+                <button class="choice-btn active" id="btnSq" onclick="setMode('sq')">За 1 метр</button>
+                <button class="choice-btn" id="btnWhole" onclick="setMode('whole')">За весь лист</button>
+            </div>
+
+            <div class="input-box" style="margin-bottom: 20px;">
+                <label id="priceLabel">Цена за 1 метр (сомони):</label>
+                <input type="number" id="P" placeholder="0.00">
+            </div>
+
+            <div class="input-box" style="margin-bottom: 20px;">
+                <label>Сколько листов?</label>
+                <input type="number" id="Q" value="1">
+            </div>
+
+            <button class="main-btn" onclick="calculate()">ПОСЧИТАТЬ СУММУ</button>
+
+            <div class="res-box" id="resBox">
+                <span style="font-size: 1.1rem; opacity: 0.8;">ИТОГО К ОПЛАТЕ:</span><br>
+                <b id="total" style="font-size: 2.2rem; color: #10ac84;">0</b> <b style="font-size: 1.5rem; color: #10ac84;">сом</b>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let disp = document.getElementById('display');
+    function add(v) { disp.innerText === '0' ? disp.innerText = v : disp.innerText += v; }
+    function clr() { disp.innerText = '0'; }
+    function back() { disp.innerText = disp.innerText.length > 1 ? disp.innerText.slice(0, -1) : '0'; }
+    function solve() { try { disp.innerText = Number(eval(disp.innerText.replace('−', '-')).toFixed(4)); } catch { disp.innerText = 'Ошибка'; } }
+
+    let mode = 'sq';
+    function setMode(m) {
+        mode = m;
+        document.getElementById('btnSq').classList.toggle('active', m === 'sq');
+        document.getElementById('btnWhole').classList.toggle('active', m === 'whole');
+        document.getElementById('priceLabel').innerText = m === 'sq' ? "Цена за 1 метр (сомони):" : "Цена за весь лист (сомони):";
+    }
+
+    function calculate() {
+        const l = parseFloat(document.getElementById('L').value) || 0;
+        const w = parseFloat(document.getElementById('W').value) || 0;
+        const p = parseFloat(document.getElementById('P').value) || 0;
+        const q = parseInt(document.getElementById('Q').value) || 1;
+
+        let res = (mode === 'sq') ? (l * w * p * q) : (p * q);
+        document.getElementById('total').innerText = res.toLocaleString('ru-RU', {minimumFractionDigits: 2});
+        document.getElementById('resBox').style.display = 'block';
+    }
+</script>
+</body>
+</html>
